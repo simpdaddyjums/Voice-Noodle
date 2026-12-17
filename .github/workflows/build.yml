@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq libgl1 libegl1
+      - run: ./gradlew :composeApp:desktopTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: composeApp/build/screenshots }
+
+  package:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, task: packageDmg, from: dmg/*.dmg, name: Voice-Noodle-Mac.dmg }
+          - { os: windows-latest, task: packageExe, from: exe/*.exe, name: Voice-Noodle-Windows.exe }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :composeApp:${{ matrix.task }} --stacktrace
+      - run: mkdir out && cp composeApp/build/compose/binaries/main/${{ matrix.from }} "out/${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: out }
+
+  # Every good build of main replaces the files on the "latest" release.
+  release:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: got, pattern: Voice-Noodle-*, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Voice Noodle" --notes "The newest build for Mac and Windows."
+          gh release upload latest got/* --clobber
