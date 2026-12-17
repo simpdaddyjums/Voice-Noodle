@@ -17,9 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq libgl1 libegl1
       - run: ./gradlew :composeApp:desktopTest --stacktrace
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: screenshots, path: composeApp/build/screenshots }
+      # The pictures live on their own branch, where the README shows them.
+      - if: always() && github.event_name == 'push'
+        run: |
+          cd composeApp/build/screenshots
+          git init -q -b screenshots
+          git -c user.name=github-actions -c user.email=github-actions@github.com add .
+          git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "Screenshots of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
 
   package:
     needs: check
