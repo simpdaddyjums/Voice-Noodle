@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="c0"><circle cx="322.48" cy="660.32" r="107.12"/></clipPath>
+<clipPath id="c1"><circle cx="512.0" cy="512.0" r="107.12"/></clipPath>
+<clipPath id="c2"><circle cx="701.52" cy="363.68" r="107.12"/></clipPath>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="230.72000000000003" fill="#FFFFFF"/>
+<circle cx="322.48" cy="660.32" r="107.12" fill="#FF6B5E"/>
+<circle cx="512.0" cy="512.0" r="107.12" fill="#4CC38A"/>
+<circle cx="701.52" cy="363.68" r="107.12" fill="#8B7FF0"/>
+<path d="M215.4,759.2 C347.2,808.6 347.2,512.0 495.5,545.0 C643.8,577.9 594.4,297.8 808.6,264.8" fill="none" stroke="#4D9DF7" stroke-width="82.4" stroke-linecap="round"/>
+<path d="M215.4,759.2 C347.2,808.6 347.2,512.0 495.5,545.0 C643.8,577.9 594.4,297.8 808.6,264.8" fill="none" stroke="#8A5BC8" stroke-width="82.4" stroke-linecap="round" clip-path="url(#c0)"/>
+<path d="M215.4,759.2 C347.2,808.6 347.2,512.0 495.5,545.0 C643.8,577.9 594.4,297.8 808.6,264.8" fill="none" stroke="#1FA8A2" stroke-width="82.4" stroke-linecap="round" clip-path="url(#c1)"/>
+<path d="M215.4,759.2 C347.2,808.6 347.2,512.0 495.5,545.0 C643.8,577.9 594.4,297.8 808.6,264.8" fill="none" stroke="#494BB9" stroke-width="82.4" stroke-linecap="round" clip-path="url(#c2)"/>
+<circle cx="277.4896" cy="612.1160000000001" r="23.5664" fill="#FFFFFF"/>
+<circle cx="467.0096" cy="463.796" r="23.5664" fill="#FFFFFF"/>
+<circle cx="656.5296" cy="315.476" r="23.5664" fill="#FFFFFF"/>
+</svg>
