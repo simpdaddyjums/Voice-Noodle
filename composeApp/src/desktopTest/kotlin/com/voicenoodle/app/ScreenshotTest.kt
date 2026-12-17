@@ -43,8 +43,8 @@ class ScreenshotTest {
         val scene = ImageComposeScene(w * 2, h * 2, Density(2f)) { App(model, voice) }
         try {
             var t = 0L
-            repeat(30) { scene.render(t); Thread.sleep(20) } // let the fonts load
-            repeat((seconds * 60).toInt()) { t += 16_666_667; scene.render(t); if (it < 60) Thread.sleep(10) }
+            repeat(30) { scene.render(t).close(); Thread.sleep(20) } // let the fonts load
+            repeat((seconds * 60).toInt()) { t += 16_666_667; scene.render(t).close(); if (it < 60) Thread.sleep(10) }
             File(out, "$name.png").writeBytes(scene.render(t).encodeToData(EncodedImageFormat.PNG)!!.bytes)
         } finally { scene.close() }
     }
