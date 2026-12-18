@@ -53,6 +53,8 @@ compose.desktop {
 
             macOS {
                 bundleID = "com.voicenoodle.app"
+                entitlementsFile.set(project.file("entitlements.plist"))
+                runtimeEntitlementsFile.set(project.file("entitlements.plist"))
                 iconFile.set(project.file("icons/VoiceNoodle.icns"))
                 infoPlist {
                     // Without this macOS never asks for the microphone and the app hears silence.

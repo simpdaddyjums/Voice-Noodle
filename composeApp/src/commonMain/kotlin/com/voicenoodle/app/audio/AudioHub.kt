@@ -33,9 +33,40 @@ class AudioHub(private val mic: Microphone, private val speaker: Speaker) {
         if (listening && input == listeningOn) return
         if (listening) mic.stop()
         listeningOn = input
-        val problem = mic.start(input) { block, n -> tracker.feed(block, n) { _reading.value = it } }
+        silentSamples = 0
+        heardSomething = false
+        val problem = mic.start(input) { block, n ->
+            watchForSilence(block, n)
+            tracker.feed(block, n) { _reading.value = it }
+        }
         listening = problem == null
         _micProblem.value = problem
+    }
+
+    @Volatile private var silentSamples = 0
+    @Volatile private var heardSomething = false
+
+    /**
+     * A real microphone always picks up a little hiss. Two seconds of perfect zeros means the
+     * computer is blocking it (usually a privacy setting), so say so instead of waiting forever.
+     */
+    private fun watchForSilence(block: FloatArray, n: Int) {
+        if (heardSomething) return
+        var anySound = false
+        for (i in 0 until n) if (block[i] != 0f) { anySound = true; break }
+        if (anySound) {
+            heardSomething = true
+            if (_micProblem.value == BLOCKED) _micProblem.value = null
+            return
+        }
+        silentSamples += n
+        if (silentSamples > mic.sampleRate * 2 && _micProblem.value == null) _micProblem.value = BLOCKED
+    }
+
+    companion object {
+        const val BLOCKED =
+            "I can't hear anything from your microphone. Your computer may be blocking it. " +
+                "Turn on Voice Noodle in your computer's privacy settings for the microphone, then reopen it."
     }
 
     fun setSensitivity(gate: Float) { tracker.gate = gate }
